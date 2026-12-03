@@ -1,0 +1,442 @@
+/*
+ * Base commune à toutes les pages : couleurs (variables), typographie, boutons, cartes, formulaires, tableaux, messages.
+ */
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=DM+Serif+Display&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+    --fond: #F6F6F8;
+    --carton: #FFFFFF;
+    --encre: #17171F;
+    --encre-douce: #6E6E7E;
+    --encre-pale: #A3A3B2;
+    --bordure: #E8E8EE;
+    --bordure-forte: #DCDCE4;
+
+    --lavande: #EEE9FE;
+    --lavande-fonce: #6D4AE0;
+    --peche: #FDEADD;
+    --peche-fonce: #C25A1F;
+    --menthe: #DFF5EA;
+    --menthe-fonce: #2B7A52;
+    --ciel: #E3ECFF;
+    --ciel-fonce: #3258C9;
+    --rose: #FDE3E8;
+    --rose-fonce: #C23A5B;
+
+    --danger: #D9443A;
+    --danger-survol: #FBD2DB;
+    --danger-bordure: #F6CBD4;
+
+    /* Texte posé sur un fond "encre" (bouton principal, jour actuel…) */
+    --sur-encre: #FFFFFF;
+    --encre-survol: #2C2C38;
+
+    /* Gris neutres */
+    --gris-fond: #EFEFF3;
+    --gris-texte: #55556A;
+    --piste: #EDEDF1;              /* fond des barres de progression */
+
+    /* Grille de la semaine */
+    --ligne-grille: #EEEEF2;
+    --fond-aujourdhui: #FAF9FF;
+    --rouge-maintenant: #E5484D;
+
+    /* Bloc de code */
+    --code-fond: #17171F;
+    --code-texte: #EDEDF5;
+
+    /* Teintes des dégradés décoratifs (carte "Ta semaine", bannière du profil, connexion) */
+    --teinte-peche: #FDEBDD;
+    --teinte-rose: #F3E6FB;
+    --teinte-lilas: #E6E3FF;
+
+    /* Ombres : couleur en R,G,B pour pouvoir varier l'opacité */
+    --ombre-rgb: 23,23,31;
+    --ombre: 0 1px 2px rgba(var(--ombre-rgb),0.04), 0 4px 16px rgba(var(--ombre-rgb),0.04);
+
+    --rayon: 16px;
+    color-scheme: light;
+}
+
+/* =========================================================
+   Thème sombre
+   Appliqué par l'attribut data-theme="sombre" sur <html>
+   (voir assets/js/theme.js et templates/layouts/).
+   La couleur d'accent de l'utilisateur est redéfinie dans la mise en page.
+   ========================================================= */
+
+:root[data-theme="sombre"] {
+    --fond: #0F0F14;
+    --carton: #18181F;
+    --encre: #ECECF1;
+    --encre-douce: #A0A0B0;
+    --encre-pale: #6C6C7C;
+    --bordure: #262630;
+    --bordure-forte: #34343F;
+
+    --lavande: rgba(124,92,250,0.20);
+    --lavande-fonce: #B4A0FF;
+    --peche: rgba(240,138,75,0.16);
+    --peche-fonce: #F5A26E;
+    --menthe: rgba(63,169,124,0.16);
+    --menthe-fonce: #5FD09F;
+    --ciel: rgba(76,125,240,0.18);
+    --ciel-fonce: #8CAEFF;
+    --rose: rgba(232,97,140,0.16);
+    --rose-fonce: #F48BA9;
+
+    --danger: #F06A60;
+    --danger-survol: rgba(232,97,140,0.26);
+    --danger-bordure: #5A2633;
+
+    --sur-encre: #17171F;
+    --encre-survol: #D2D2DA;
+
+    --gris-fond: #26262F;
+    --gris-texte: #B4B4C4;
+    --piste: #2A2A34;
+
+    --ligne-grille: #24242D;
+    --fond-aujourdhui: rgba(124,92,250,0.05);
+    --rouge-maintenant: #F2555A;
+
+    --code-fond: #0A0A0E;
+    --code-texte: #E2E2EA;
+
+    --teinte-peche: #3A2A22;
+    --teinte-rose: #33263D;
+    --teinte-lilas: #27264A;
+
+    --ombre-rgb: 0,0,0;
+    --ombre: 0 1px 2px rgba(0,0,0,0.30), 0 4px 16px rgba(0,0,0,0.22);
+
+    color-scheme: dark;
+}
+
+/* Transition douce lors d'un changement de thème (pas au chargement de la page) */
+html.theme-transition,
+html.theme-transition * {
+    transition: background-color .25s ease, border-color .25s ease, color .25s ease !important;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    font-family: 'Plus Jakarta Sans', system-ui, Arial, sans-serif;
+    background: var(--fond);
+    margin: 0;
+    color: var(--encre);
+    min-height: 100vh;
+    font-size: 14px;
+}
+
+a { color: var(--lavande-fonce); }
+p { line-height: 1.55; color: var(--encre-douce); }
+
+.icone { flex-shrink: 0; }
+
+
+.marque {
+    font-family: 'DM Serif Display', Georgia, serif;
+    font-size: 30px;
+    color: var(--encre);
+    text-decoration: none;
+    padding: 0 8px;
+    letter-spacing: -0.5px;
+}
+.marque span { color: var(--lavande-fonce); }
+
+/* =========================================================
+   Titres
+   ========================================================= */
+
+h1 {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.4px;
+    margin: 6px 0 20px;
+    color: var(--encre);
+}
+
+.titre-section {
+    font-size: 19px;
+    font-weight: 600;
+    margin: 0 0 18px;
+    letter-spacing: -0.2px;
+}
+
+.etiquette-section {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--encre-douce);
+    margin: 30px 0 12px;
+}
+
+.entete-section {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.entete-section .aide { font-size: 12.5px; color: var(--encre-pale); }
+
+/* =========================================================
+   Boutons
+   ========================================================= */
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 14px;
+    padding: 11px 20px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    text-decoration: none;
+    line-height: 1;
+    transition: transform .08s ease, background .15s ease, box-shadow .15s ease;
+}
+.btn:active { transform: scale(0.97); }
+
+.btn-primaire { background: var(--encre); color: var(--sur-encre); }
+.btn-primaire:hover { background: var(--encre-survol); }
+
+.btn-succes, .btn-fantome {
+    background: var(--carton);
+    color: var(--encre);
+    border-color: var(--bordure-forte);
+}
+.btn-succes:hover, .btn-fantome:hover { background: var(--fond); }
+
+.btn-violet { background: var(--lavande); color: var(--lavande-fonce); }
+
+.btn-danger { background: var(--rose); color: var(--rose-fonce); }
+.btn-danger:hover { background: var(--danger-survol); }
+
+.btn-petit { padding: 7px 13px; font-size: 12.5px; }
+.btn-plein { width: 100%; }
+
+.groupe-btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+
+/* =========================================================
+   Cartes et accès rapides
+   ========================================================= */
+
+.carte {
+    background: var(--carton);
+    border-radius: var(--rayon);
+    box-shadow: var(--ombre);
+    padding: 24px;
+}
+
+/* =========================================================
+   Formulaires
+   ========================================================= */
+
+.carte-formulaire {
+    max-width: 560px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--encre);
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+input, select, textarea {
+    font-family: inherit;
+    font-size: 14px;
+    padding: 11px 13px;
+    border: 1px solid var(--bordure-forte);
+    border-radius: 10px;
+    background: var(--carton);
+    color: var(--encre);
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--lavande-fonce);
+    box-shadow: 0 0 0 3px var(--lavande);
+}
+
+button:focus-visible, a:focus-visible {
+    outline: 2px solid var(--lavande-fonce);
+    outline-offset: 2px;
+}
+
+textarea.code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+}
+
+.message-erreur {
+    background: var(--rose);
+    color: var(--rose-fonce);
+    padding: 12px 16px;
+    border-radius: 12px;
+    font-size: 13px;
+    max-width: 560px;
+}
+
+pre.exemple-code {
+    background: var(--code-fond);
+    color: var(--code-texte);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    padding: 16px 18px;
+    border-radius: 12px;
+    max-width: 560px;
+    line-height: 1.6;
+    overflow-x: auto;
+}
+
+/* =========================================================
+   Tableaux (modules, import) : lignes séparées façon cartes
+   ========================================================= */
+
+table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 8px;
+}
+
+th {
+    text-align: left;
+    padding: 4px 18px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--encre-douce);
+}
+
+td {
+    text-align: left;
+    padding: 14px 18px;
+    background: var(--carton);
+    font-size: 14px;
+}
+td:first-child { border-radius: 14px 0 0 14px; font-weight: 600; }
+td:last-child  { border-radius: 0 14px 14px 0; }
+tbody tr { box-shadow: var(--ombre); border-radius: 14px; }
+
+td input, td select { width: 100%; }
+
+.actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* =========================================================
+   Éléments génériques de formulaire et de carte
+   ========================================================= */
+
+.pleine-largeur { grid-column: 1 / -1; }
+
+.titre-carte {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 17px;
+    font-weight: 600;
+    margin: 0 0 18px;
+}
+.titre-carte .icone { color: var(--lavande-fonce); }
+
+.sous-titre { font-size: 13px; font-weight: 600; color: var(--encre); margin: 0 0 10px; }
+.aide { font-size: 12.5px; color: var(--encre-pale); font-weight: 400; }
+
+.formulaire-pile { display: flex; flex-direction: column; gap: 16px; }
+
+.formulaire-colonnes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.message-succes {
+    background: var(--menthe);
+    color: var(--menthe-fonce);
+    padding: 12px 16px;
+    border-radius: 12px;
+    font-size: 13px;
+    margin: 0 0 16px;
+}
+.carte .message-erreur { margin: 0 0 16px; max-width: none; }
+
+/* =========================================================
+   Petits éléments réutilisables
+   ========================================================= */
+
+/* Un bloc masqué avec l'attribut hidden reste masqué, même s'il a un display */
+[hidden] { display: none !important; }
+
+.message-erreur ul { margin: 0; padding-left: 18px; }
+
+.lien-retour {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--encre-douce);
+    text-decoration: none;
+    margin-bottom: 8px;
+}
+.lien-retour:hover { color: var(--encre); }
+
+.entete-page {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+}
+.entete-page h1 { margin: 6px 0; }
+
+.texte-intro { max-width: 620px; }
+
+.etat-vide { text-align: center; padding: 40px 24px; }
+.etat-vide p { max-width: 460px; margin: 0 auto 18px; }
+
+.formulaire-suppression { margin-top: 12px; }
+
+.cellule-action { width: 1%; text-align: center; }
+
+.onglets {
+    display: inline-flex;
+    gap: 4px;
+    padding: 4px;
+    background: var(--carton);
+    border: 1px solid var(--bordure);
+    border-radius: 12px;
+    margin-bottom: 14px;
+}
+.onglets a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 9px;
+    color: var(--encre-douce);
+    text-decoration: none;
+    font-weight: 500;
+}
+.onglets a.actif { background: var(--lavande); color: var(--encre); }
+
+@media (max-width: 600px) {
+    .formulaire-colonnes { grid-template-columns: minmax(0, 1fr); }
+}

@@ -1,0 +1,7 @@
+# Pas de liste des fichiers quand un dossier n'a pas d'index
+Options -Indexes
+
+# Fichiers de documentation et de configuration non servis
+<FilesMatch "\.(md|sql|example\.php)$">
+    Require all denied
+</FilesMatch>
