@@ -26,85 +26,123 @@ Appliquer, une seule fois chacun, ceux qui n'ont pas encore été passés sur la
 
 ## Organisation du code
 
-```
-index.php              Point d'entrée unique : toutes les pages passent par ici
-app/
-  bootstrap.php        Démarrage : chargement des classes, configuration, session, erreurs
-  routes.php           Liste de toutes les pages (route -> contrôleur)
-  helpers.php          Fonctions des gabarits : e(), url(), asset(), icone(), champ_csrf()…
-  Core/                Socle technique (on y touche rarement)
-    Application.php      Traite une requête, transforme les erreurs en pages d'erreur
-    Router.php           Associe une route à un contrôleur ; connexion obligatoire et CSRF
-    Controller.php       Classe de base des contrôleurs : vue(), rediriger(), json()
-    Request.php          Paramètres GET/POST/fichiers de la requête
-    Response.php         Réponse HTML, JSON ou redirection
-    View.php             Rendu des gabarits de templates/
-    Session.php          Session, messages flash, jeton CSRF
-    Auth.php             Utilisateur connecté
-    Database.php         Connexion PDO unique
-    Config.php           Lecture de config/config.php
-    HttpException.php    Erreur 404, 405…
-  Controllers/         Un contrôleur par fonctionnalité : lit la requête, appelle le reste, choisit la réponse
-  Repositories/        Toutes les requêtes SQL, une classe par table
-  Services/            Logique métier, sans HTML ni SQL (calcul du planning, avatars, import, couleurs)
-  Validation/          Règles de validation des formulaires
-  Support/             Petits utilitaires (heures, jours de la semaine, icônes)
-config/
-  config.php           Réglages par défaut (BDD, fuseau horaire, avatars, grille…)
-  config.local.php     Réglages de ta machine (facultatif, non partagé)
-templates/             HTML uniquement
-  layouts/             Mises en page (app = avec menu, auth = page simple)
-  partials/            Morceaux communs (barre latérale, messages…)
-  <fonctionnalité>/    Une vue par page ; les fichiers en _nom.php sont des morceaux de page
-assets/
-  css/                 base.css + layout.css partout, puis une feuille par page
-  js/                  app.js partout, puis un script par page
-database/              schema.sql (installation neuve) et migrations/ (mises à jour)
-uploads/avatars/       Photos de profil envoyées (non versionnées)
-```
-
-Les dossiers `app/`, `config/`, `templates/` et `database/` sont interdits d'accès depuis le
-navigateur (fichiers `.htaccess`). Seuls `index.php`, `assets/` et `uploads/` sont servis.
-
-### Parcours d'une requête
+Une **page = un fichier PHP** à la racine. Ce qui sert à plusieurs pages est dans `includes/`.
 
 ```
-navigateur ──> index.php?r=creneaux/modifier&id=3
-                 │
-                 ├─ app/bootstrap.php           configuration, session
-                 ├─ Router                      route connue ? utilisateur connecté ? jeton CSRF (POST) ?
-                 ├─ CreneauController::formulaireModification()
-                 │     ├─ CreneauRepository     lit le créneau en base (SQL)
-                 │     └─ $this->vue('creneaux/formulaire', [...])
-                 │            └─ templates/creneaux/formulaire.php dans templates/layouts/app.php
-                 └─ Response->envoyer()
+vesperia/
+├── index.php              Emploi du temps (+ glisser-déposer)
+├── creneau.php            Ajouter / modifier / supprimer un créneau
+├── modules.php            Liste des modules (+ dupliquer, supprimer)
+├── module.php             Créer / modifier un module
+├── import.php             Import : texte collé
+├── import-photo.php       Import : photo (OCR)
+├── import-verifier.php    Import : vérification avant ajout
+├── profil.php             Profil, personnalisation, mot de passe, suppression du compte
+├── connexion.php
+├── inscription.php
+├── deconnexion.php
+│
+├── includes/              Fichiers communs (inaccessibles depuis le navigateur)
+│   ├── init.php             À inclure en haut de chaque page
+│   ├── config.php           Réglages (base de données, fuseau horaire, avatars…)
+│   ├── fonctions.php        Fonctions utiles partout : e(), champ(), rediriger(), flash()…
+│   ├── header.php           Haut de page : <head>, menu, barre du haut
+│   ├── footer.php           Bas de page : scripts
+│   ├── icones.php           Icônes SVG
+│   ├── Utilisateur.php      ┐
+│   ├── Creneau.php          ├ Accès à la base : une classe par table (SQL + validation)
+│   ├── Module.php           ┘
+│   ├── Planning.php         Calculs de la grille et de la liste du jour
+│   ├── Temps.php            Heures, jours et dates en français
+│   ├── Apparence.php        Couleurs, thèmes, avatars à initiales
+│   ├── Avatar.php           Enregistrement des photos de profil
+│   └── Import.php           Lecture d'un texte ou d'une photo à importer
+│
+├── css/                   base.css + layout.css partout, puis une feuille par page
+├── js/                    app.js + theme.js partout, puis un script par page
+├── database/              schema.sql (installation neuve) et migrations/
+├── uploads/avatars/       Photos de profil envoyées (non versionnées)
+└── docs/
 ```
+
+Convention de nommage dans `includes/` : **un nom en Majuscule est une classe**
+(`Creneau.php` contient `class Creneau`), un nom en minuscules est un fichier à inclure.
+Les classes sont chargées automatiquement : écrire `Creneau::trouver(...)` suffit, sans `require`.
+
+### Structure d'une page
+
+Toutes les pages suivent le même plan, de haut en bas :
+
+```php
+<?php
+require 'includes/init.php';        // 1. Démarrage : session, connexion obligatoire, $moi
+
+if (est_post()) {                   // 2. Traitement du formulaire envoyé
+    list($donnees, $erreurs) = Module::valider($_POST);
+    if (!$erreurs) {
+        Module::creer($moi['id'], $donnees);
+        flash('succes', "Module créé.");
+        rediriger('modules.php');
+    }
+}
+
+$modules = Module::tousPour($moi['id']);   // 3. Données à afficher
+
+$titre = 'Mes modules';             // 4. Affichage
+require 'includes/header.php';
+?>
+<h1>Mes modules</h1>
+...
+<?php require 'includes/footer.php'; ?>
+```
+
+- `init.php` renvoie vers `connexion.php` si personne n'est connecté. Une page accessible sans compte
+  écrit `$pagePublique = true;` **avant** le `require` (voir `connexion.php`).
+- Avant `header.php`, on peut définir `$styles = ['planning.css']` et `$scripts = ['planning.js']`
+  pour charger les fichiers propres à la page, et `$pageSimple = true` pour une page sans menu.
+- Quand une page a plusieurs formulaires, chacun envoie un champ caché `action`
+  (`<input type="hidden" name="action" value="infos">`) et la page fait un `switch` dessus (voir `profil.php`).
+
+### Les fonctions à connaître (`includes/fonctions.php`)
+
+| Traitement | |
+|---|---|
+| `est_post()` | Vrai si un formulaire a été envoyé |
+| `champ('nom')` | Champ de formulaire, sans espaces autour (`champ_brut()` pour un mot de passe) |
+| `parametre('id')` | Paramètre d'URL (`creneau.php?id=3`) |
+| `$moi` | L'utilisateur connecté (`$moi['id']`, `$moi['nom']`…), préparé par `init.php` |
+| `rediriger('page.php')` | Redirige et arrête la page |
+| `flash('succes', '…')` | Message affiché sur la page suivante |
+| `json([...])` | Répond en JSON (appels JavaScript) |
+| `page_erreur(404, '…')` | Affiche la page d'erreur et arrête la page |
+
+| Affichage | |
+|---|---|
+| `e($texte)` | Échappe une donnée avant de l'afficher (**toujours**) |
+| `champ_csrf()` | Champ caché obligatoire dans chaque formulaire POST |
+| `erreurs_formulaire($erreurs)` | Liste des erreurs de saisie |
+| `icone('crayon')`, `avatar($moi)` | Icône SVG, rond d'avatar |
 
 ### Règles à respecter
 
-- **SQL uniquement dans `app/Repositories/`**, toujours avec des requêtes préparées (`?`).
-  Chaque méthode qui touche aux données d'un utilisateur reçoit son identifiant et filtre dessus
-  (`WHERE … AND utilisateur_id = ?`) : un utilisateur ne peut jamais lire ou modifier les données d'un autre.
-- **HTML uniquement dans `templates/`.** Toute donnée affichée passe par `e()`, y compris les URL :
-  `href="<?= e(url('modules')) ?>"`.
-- **Les contrôleurs restent courts** : lire la requête, valider, appeler un dépôt ou un service,
-  renvoyer une réponse. Un calcul de plus de quelques lignes va dans `Services/`.
-- **Chaque formulaire POST contient `<?= champ_csrf() ?>`.** Le routeur refuse les autres.
-  En JavaScript, utiliser `Vesperia.envoyer(url, données)` (dans `assets/js/app.js`), qui ajoute le jeton.
-- **Après un POST réussi, rediriger** (`return $this->rediriger(...)`) avec un message
-  `Session::flash('succes', '…')`. En cas d'erreur de saisie, réafficher le formulaire avec les erreurs.
-- **URL** : toujours générées par `url('route', [paramètres])`, jamais écrites à la main.
+- **SQL uniquement dans les classes de `includes/`** (`Utilisateur`, `Creneau`, `Module`), toujours avec des
+  requêtes préparées (`?`). Chaque méthode qui touche aux données d'un utilisateur reçoit son identifiant
+  et filtre dessus (`WHERE … AND utilisateur_id = ?`) : un utilisateur ne peut jamais lire ou modifier
+  les données d'un autre.
+- **Toute donnée affichée passe par `e()`.**
+- **Chaque formulaire POST contient `<?= champ_csrf() ?>`.** `init.php` refuse les autres.
+  En JavaScript, utiliser `Vesperia.envoyer(url, données)` (dans `js/app.js`), qui ajoute le jeton.
+- **Après un POST réussi, rediriger** avec un message `flash('succes', '…')`.
+  En cas d'erreur de saisie, réafficher le formulaire avec les erreurs.
 - **Couleurs : toujours des variables CSS** (`var(--carton)`, `var(--encre)`…), jamais de code couleur en dur,
   sinon l'élément ne s'adaptera pas au thème sombre. Une nouvelle couleur = une variable dans `:root`
-  et sa valeur sombre dans `:root[data-theme="sombre"]` (`assets/css/base.css`).
-- **Pas de JavaScript ni de CSS dans les gabarits** : déclarer les fichiers de la page avec
-  `style_page('…css')` / `script_page('…js')` en haut du gabarit. Les comportements simples passent
-  par des attributs : `data-confirmation="Supprimer ?"` sur un formulaire, `data-soumission-auto` sur un champ.
+  et sa valeur sombre dans `:root[data-theme="sombre"]` (`css/base.css`).
+- **Pas de JavaScript ni de CSS dans les pages** : un fichier dans `css/` ou `js/`, chargé avec
+  `$styles` / `$scripts`. Les comportements simples passent par des attributs :
+  `data-confirmation="Supprimer ?"` sur un formulaire, `data-soumission-auto` sur un champ.
 - **Compatibilité PHP 5.5** (version de WAMP actuelle) : pas de `??`, pas de types scalaires
-  ni de types de retour, pas de tableaux dans les constantes de classe.
-- Nommage : le code est en français (`creneau`, `utilisateur`), les classes suivent le schéma
-  `NomController`, `NomRepository`. Une classe par fichier, chemin = espace de noms
-  (`App\Services\Planning` → `app/Services/Planning.php`).
+  ni de types de retour.
+- **Nommage** : le code est en français (`creneau`, `utilisateur`).
 
 ---
 
@@ -124,38 +162,42 @@ Exemple : une page « Notes » où l'utilisateur garde des notes de cours.
    );
    ```
 
-2. **Dépôt** `app/Repositories/NoteRepository.php` : `tousPourUtilisateur($idUtilisateur)`,
-   `creer($idUtilisateur, array $d)`… (copier la forme de `ModuleRepository`).
-
-3. **Contrôleur** `app/Controllers/NoteController.php` :
+2. **Accès à la base** `includes/Note.php` (copier la forme de `Module.php`) :
    ```php
-   namespace App\Controllers;
-
-   use App\Core\Controller;
-   use App\Repositories\NoteRepository;
-
-   class NoteController extends Controller
+   <?php
+   class Note
    {
-       public function liste()
+       public static function tousPour($idUtilisateur)
        {
-           $notes = (new NoteRepository($this->db()))->tousPourUtilisateur($this->utilisateur()['id']);
-           return $this->vue('notes/liste', ['titre' => 'Mes notes', 'notes' => $notes]);
+           $requete = db()->prepare("SELECT * FROM notes WHERE utilisateur_id = ? ORDER BY titre");
+           $requete->execute([$idUtilisateur]);
+           return $requete->fetchAll();
        }
    }
    ```
 
-4. **Route** dans `app/routes.php` :
+3. **Page** `notes.php` à la racine :
    ```php
-   $routes->get('notes', 'NoteController@liste');
+   <?php
+   require 'includes/init.php';
+
+   $notes = Note::tousPour($moi['id']);
+
+   $titre = 'Mes notes';
+   require 'includes/header.php';
+   ?>
+   <h1>Mes notes</h1>
+   <?php foreach ($notes as $note): ?>
+       <p><?= e($note['titre']) ?></p>
+   <?php endforeach; ?>
+   <?php require 'includes/footer.php'; ?>
    ```
 
-5. **Gabarit** `templates/notes/liste.php` (HTML seulement, données échappées avec `e()`).
+4. **Menu** : ajouter une ligne au tableau `$menu` de `includes/header.php`.
 
-6. **Menu** : ajouter une ligne au tableau `$menu` de `templates/partials/barre-laterale.php`.
+5. **Styles / script** si besoin : `css/notes.css`, chargé avec `$styles = ['notes.css'];` avant le header.
 
-7. **Styles / script** si besoin : `assets/css/notes.css`, déclaré dans le gabarit avec `style_page('notes.css')`.
-
-8. **Suppression de compte** : ajouter la suppression des notes dans `UtilisateurRepository::supprimer()`.
+6. **Suppression de compte** : ajouter la suppression des notes dans `Utilisateur::supprimer()`.
 
 ---
 
@@ -163,17 +205,18 @@ Exemple : une page « Notes » où l'utilisateur garde des notes de cours.
 
 | Je veux… | Fichier(s) |
 |---|---|
-| Changer les identifiants de la base | `config/config.local.php` |
-| Ajouter une page | `app/routes.php` + un contrôleur + un gabarit |
-| Changer le calcul de la grille ou du statut des créneaux du jour | `app/Services/Planning.php` |
-| Changer le glisser-déposer ou le trait de l'heure actuelle | `assets/js/planning.js` |
-| Ajouter une couleur d'interface ou d'avatar | `app/Services/Apparence.php` |
-| Ajouter une icône | `app/Support/Icones.php` |
-| Changer une règle de validation | `app/Validation/` |
-| Changer le format d'import | `app/Services/ImportParser.php` |
-| Changer les couleurs, polices, boutons | `assets/css/base.css` (variables CSS en haut) |
-| Changer les couleurs du thème sombre | `assets/css/base.css`, bloc `:root[data-theme="sombre"]` |
-| Changer le fonctionnement du thème (auto, bascule) | `assets/js/theme.js` |
+| Changer les identifiants de la base | `includes/config.local.php` (copie de `config.local.example.php`) |
+| Ajouter une page | un fichier `.php` à la racine + une ligne dans le menu (`includes/header.php`) |
+| Changer le menu, la barre du haut | `includes/header.php` |
+| Changer une requête SQL ou une règle de validation | `includes/Utilisateur.php`, `Creneau.php`, `Module.php` |
+| Changer le calcul de la grille ou du statut des créneaux du jour | `includes/Planning.php` |
+| Changer le glisser-déposer ou le trait de l'heure actuelle | `js/planning.js` |
+| Ajouter une couleur d'interface ou d'avatar | `includes/Apparence.php` |
+| Ajouter une icône | `includes/icones.php` |
+| Changer le format d'import | `includes/Import.php` |
+| Changer les couleurs, polices, boutons | `css/base.css` (variables CSS en haut) |
+| Changer les couleurs du thème sombre | `css/base.css`, bloc `:root[data-theme="sombre"]` |
+| Changer le fonctionnement du thème (auto, bascule) | `js/theme.js` |
 
 ## Débogage
 

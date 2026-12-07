@@ -56,8 +56,8 @@ Le plus simple sous Windows : [WAMP](https://www.wampserver.com/).
 2. Crée la base de données : dans phpMyAdmin, onglet **SQL**, exécute le contenu de `database/schema.sql`.
 3. Ouvre `http://localhost/vesperia/` dans ton navigateur et crée ton compte.
 
-Ta base MySQL a un mot de passe ? Copie `config/config.local.example.php` en
-`config/config.local.php` et renseigne tes identifiants.
+Ta base MySQL a un mot de passe ? Copie `includes/config.local.example.php` en
+`includes/config.local.php` et renseigne tes identifiants.
 
 L'import par photo est facultatif : il demande d'installer [Tesseract OCR](https://github.com/tesseract-ocr/tesseract)
 avec la langue française.
@@ -68,16 +68,16 @@ avec la langue française.
 
 | | |
 |---|---|
-| **Serveur** | PHP sans framework ni dépendance, organisé en MVC (routeur, contrôleurs, dépôts SQL, services) |
+| **Serveur** | PHP sans framework ni dépendance, une page PHP par écran, plus des fichiers communs dans `includes/` |
 | **Base de données** | MySQL, avec des migrations numérotées |
 | **Interface** | HTML, CSS et JavaScript natifs, sans bibliothèque |
 | **Thèmes** | Variables CSS : une seule feuille de style pour le clair et le sombre |
 
 ```
-app/          Le code PHP : routes, contrôleurs, accès aux données, logique métier
-templates/    Les pages HTML
-assets/       Styles et scripts
-config/       Réglages
+index.php     Une page par fichier : index.php, creneau.php, modules.php, profil.php…
+includes/     Fichiers communs : en-tête, pied de page, fonctions, accès à la base
+css/          Styles
+js/           Scripts
 database/     Structure de la base et migrations
 docs/         Documentation
 ```

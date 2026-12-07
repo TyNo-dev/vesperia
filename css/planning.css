@@ -1,0 +1,375 @@
+/*
+ * Page Emploi du temps (index.php) : accès rapides, liste du jour, grille de la semaine, trait de l'heure actuelle, glisser-déposer.
+ */
+
+/* =========================================================
+   Accès rapides
+   ========================================================= */
+
+.grille-raccourcis {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+}
+
+.raccourci {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 18px;
+    border: 1px solid var(--bordure);
+    border-radius: 14px;
+    color: var(--encre);
+    text-decoration: none;
+    font-weight: 500;
+    line-height: 1.3;
+    transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease;
+}
+.raccourci:hover {
+    border-color: var(--bordure-forte);
+    box-shadow: 0 6px 18px rgba(var(--ombre-rgb),0.06);
+    transform: translateY(-1px);
+}
+
+.raccourci-icone { display: inline-flex; }
+.ton-violet { color: #7C5CFA; }
+.ton-orange { color: #F08A4B; }
+.ton-vert   { color: #3FA97C; }
+.ton-bleu   { color: #4C7DF0; }
+
+/* =========================================================
+   Barre d'outils
+   ========================================================= */
+
+.barre-outils {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 28px;
+}
+
+.barre-outils-gauche { display: flex; gap: 10px; flex-wrap: wrap; }
+
+.puce-info {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    background: var(--carton);
+    border: 1px solid var(--bordure);
+    border-radius: 12px;
+    font-weight: 500;
+    color: var(--encre);
+}
+.puce-info .icone { color: var(--encre-douce); }
+
+/* =========================================================
+   Liste "Aujourd'hui" (lignes façon tâches)
+   ========================================================= */
+
+.liste-taches { display: flex; flex-direction: column; gap: 10px; }
+
+.ligne-tache {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 22px;
+    background: var(--carton);
+    border-radius: 14px;
+    box-shadow: var(--ombre);
+    color: var(--encre);
+    text-decoration: none;
+    transition: box-shadow .15s ease, transform .15s ease;
+}
+.ligne-tache:hover {
+    box-shadow: 0 8px 26px rgba(var(--ombre-rgb),0.08);
+    transform: translateY(-1px);
+}
+
+.ligne-tache-titre { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.ligne-tache-titre strong { display: block; font-size: 15.5px; font-weight: 600; }
+.ligne-tache-titre small  { display: block; font-size: 12.5px; color: var(--encre-douce); margin-top: 3px; }
+
+.pastille { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+.ligne-tache-infos {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.badge-contour { border: 1px solid var(--bordure-forte); color: var(--encre); }
+.badge-vert    { background: var(--menthe); color: var(--menthe-fonce); }
+.badge-bleu    { background: var(--ciel); color: var(--ciel-fonce); }
+.badge-gris    { background: var(--gris-fond); color: var(--gris-texte); }
+
+.badge-type-cours  { background: var(--lavande); color: var(--lavande-fonce); }
+.badge-type-module { background: var(--peche); color: var(--peche-fonce); }
+.badge-type-libre  { background: var(--rose); color: var(--rose-fonce); }
+
+.texte-reste { font-size: 12.5px; color: var(--encre-douce); min-width: 110px; }
+
+.progression {
+    width: 110px;
+    height: 4px;
+    background: var(--piste);
+    border-radius: 4px;
+    overflow: hidden;
+}
+.progression span { display: block; height: 100%; min-width: 6px; background: var(--encre); border-radius: 4px; }
+
+.pourcentage { width: 38px; text-align: right; font-size: 12.5px; color: var(--encre-douce); }
+
+.ligne-tache-menu { color: var(--encre-pale); display: inline-flex; }
+
+.ligne-ajout {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 16px;
+    border: 1.5px dashed var(--bordure-forte);
+    border-radius: 14px;
+    color: var(--encre);
+    text-decoration: none;
+    font-weight: 500;
+    transition: background .15s ease, border-color .15s ease;
+}
+.ligne-ajout:hover { background: var(--carton); border-color: var(--encre-pale); }
+
+/* =========================================================
+   Vue semaine : grille horaire
+   ========================================================= */
+
+.carte-calendrier { padding: 20px 20px 24px; }
+
+.grille-entete,
+.grille-corps {
+    display: grid;
+    grid-template-columns: 52px repeat(7, 1fr);
+    gap: 8px;
+}
+
+.grille-entete { margin-bottom: 12px; }
+
+.grille-entete .jour-titre {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 9px 4px;
+    border-radius: 10px;
+    font-weight: 600;
+    text-transform: capitalize;
+    color: var(--encre-douce);
+}
+.grille-entete .jour-titre small {
+    font-size: 11px;
+    font-weight: 600;
+    background: var(--fond);
+    border-radius: 6px;
+    padding: 2px 6px;
+}
+.grille-entete .jour-titre.aujourdhui { background: var(--encre); color: var(--sur-encre); }
+.grille-entete .jour-titre.aujourdhui small { background: rgba(128,128,140,0.25); }
+
+.grille-corps { position: relative; }
+
+.colonne-heures { position: relative; }
+
+.repere-heure {
+    position: absolute;
+    left: 0;
+    right: 6px;
+    transform: translateY(-50%);
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--encre-pale);
+    text-align: right;
+}
+
+.jour-colonne-grille {
+    position: relative;
+    border-radius: 10px;
+}
+.jour-colonne-grille.aujourdhui { background-color: var(--fond-aujourdhui); }
+
+.jour-colonne-grille.survol-drop {
+    outline: 2px dashed var(--lavande-fonce);
+    outline-offset: -2px;
+    background-color: var(--lavande);
+}
+
+.creneau-grille {
+    --couleur: var(--lavande-fonce);
+    position: absolute;
+    left: 3px;
+    right: 3px;
+    border-radius: 9px;
+    padding: 7px 9px 7px 12px;
+    color: var(--encre);
+    text-decoration: none;
+    overflow: hidden;
+    cursor: grab;
+    transition: box-shadow .15s ease, transform .15s ease;
+}
+.creneau-grille::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 6px;
+    bottom: 6px;
+    width: 3px;
+    border-radius: 3px;
+    background: var(--couleur);
+}
+.creneau-grille.module::before { opacity: .55; }
+.creneau-grille.libre::before  { background: repeating-linear-gradient(to bottom, var(--couleur) 0 4px, transparent 4px 7px); }
+
+.creneau-grille:hover { box-shadow: 0 4px 14px rgba(var(--ombre-rgb),0.10); transform: translateY(-1px); z-index: 2; }
+.creneau-grille:active { cursor: grabbing; }
+
+.creneau-grille { touch-action: none; user-select: none; -webkit-user-select: none; }
+
+.creneau-grille.en-deplacement {
+    z-index: 20;
+    cursor: grabbing;
+    background-color: var(--carton) !important;
+    box-shadow: 0 12px 30px rgba(var(--ombre-rgb),0.18), 0 0 0 2px var(--couleur);
+    transform: scale(1.03);
+}
+.creneau-grille.en-deplacement .horaire { color: var(--encre); font-weight: 600; }
+.creneau-grille.en-sauvegarde { opacity: .6; }
+
+.grille-corps.glisse-actif,
+.grille-corps.glisse-actif * { cursor: grabbing; }
+
+/* Trait de l'heure actuelle */
+.maintenant {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 0;
+    z-index: 5;
+    pointer-events: none;
+}
+.maintenant::after {
+    content: '';
+    position: absolute;
+    left: 56px;
+    right: 0;
+    border-top: 1.5px dashed rgba(229, 72, 77, 0.35);
+}
+.maintenant-heure {
+    position: absolute;
+    left: 0;
+    width: 48px;
+    transform: translateY(-50%);
+    background: var(--rouge-maintenant);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+    padding: 3px 0;
+    border-radius: 7px;
+    box-shadow: 0 2px 6px rgba(229, 72, 77, 0.35);
+    font-variant-numeric: tabular-nums;
+}
+
+.maintenant-jour {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 2px;
+    margin-top: -1px;
+    background: var(--rouge-maintenant);
+    z-index: 6;
+    pointer-events: none;
+}
+.maintenant-jour::before {
+    content: '';
+    position: absolute;
+    left: -5px;
+    top: -4px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--rouge-maintenant);
+    box-shadow: 0 0 0 3px rgba(229, 72, 77, 0.18);
+}
+
+.repere-heure.masque { visibility: hidden; }
+
+.creneau-grille.en-cours {
+    box-shadow: 0 0 0 2px var(--couleur), 0 6px 18px rgba(var(--ombre-rgb),0.10);
+}
+
+/* Poignée en bas du créneau pour changer l'heure de fin */
+.creneau-grille .poignee {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 10px;
+    cursor: ns-resize;
+}
+.creneau-grille .poignee::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 3px;
+    width: 22px;
+    height: 3px;
+    margin-left: -11px;
+    border-radius: 3px;
+    background: var(--couleur);
+    opacity: 0;
+    transition: opacity .15s ease;
+}
+.creneau-grille:hover .poignee::after,
+.creneau-grille.en-deplacement .poignee::after { opacity: .7; }
+
+.grille-corps.redim-actif,
+.grille-corps.redim-actif * { cursor: ns-resize; }
+
+.creneau-grille .creneau-titre {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+.creneau-grille .horaire {
+    display: block;
+    font-size: 10.5px;
+    color: var(--encre-douce);
+    margin-top: 2px;
+}
+
+
+@media (max-width: 1100px) {
+    .grille-raccourcis { grid-template-columns: repeat(2, 1fr); }
+    .texte-reste, .progression, .pourcentage { display: none; }
+}
+
+@media (max-width: 860px) {
+    .ligne-tache { flex-direction: column; align-items: flex-start; }
+    .ligne-tache-infos { flex-wrap: wrap; }
+    .carte-calendrier { overflow-x: auto; }
+    .grille-entete, .grille-corps { min-width: 720px; }
+}

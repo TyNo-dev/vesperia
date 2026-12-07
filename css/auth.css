@@ -1,0 +1,36 @@
+/*
+ * Pages de connexion, d'inscription et d'erreur (header.php,  = true).
+ */
+
+/* =========================================================
+   Pages de connexion / inscription
+   ========================================================= */
+
+.page-auth {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    background: radial-gradient(circle at 20% 10%, var(--teinte-rose) 0, transparent 40%),
+                radial-gradient(circle at 85% 90%, var(--teinte-peche) 0, transparent 40%),
+                var(--fond);
+}
+.page-auth .marque { margin-bottom: 26px; font-size: 40px; }
+.page-auth .carte-formulaire { width: 100%; max-width: 400px; padding: 30px; }
+.page-auth .message-erreur { width: 100%; max-width: 400px; }
+
+.page-auth > .message-succes { width: 100%; max-width: 400px; }
+.lien-bas { margin-top: 14px; }
+
+.page-erreur { text-align: center; align-items: center; }
+.page-erreur h1 { margin: 0; }
+.page-erreur p { margin: 0; }
+.code-erreur {
+    font-family: 'DM Serif Display', Georgia, serif;
+    font-size: 56px;
+    line-height: 1;
+    color: var(--lavande-fonce);
+    margin: 0;
+}
